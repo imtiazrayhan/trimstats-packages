@@ -1,0 +1,26 @@
+{
+  "name": "trimstats-packages",
+  "private": true,
+  "description": "Official public npm packages, WordPress plugin, and Agent Skill for TrimStats web analytics.",
+  "license": "MIT",
+  "homepage": "https://www.trimstats.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/imtiazrayhan/trimstats-packages.git"
+  },
+  "bugs": {
+    "url": "https://github.com/imtiazrayhan/trimstats-packages/issues",
+    "email": "contact@trimstats.com"
+  },
+  "packageManager": "pnpm@11.3.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "pnpm -r --if-present run build",
+    "typecheck": "pnpm -r --if-present run typecheck",
+    "test": "pnpm -r --if-present run test",
+    "clean": "pnpm -r --if-present run clean",
+    "wordpress:zip": "node packages/wordpress/build-zip.mjs"
+  }
+}

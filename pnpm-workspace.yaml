@@ -1,0 +1,6 @@
+packages:
+  - 'packages/mcp'
+  - 'packages/cli'
+  - 'packages/ai-crawl'
+allowBuilds:
+  esbuild: true
