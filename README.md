@@ -1,6 +1,6 @@
 # TrimStats Public Packages
 
-Official zero-dependency packages, WordPress plugin, and Agent Skill for [TrimStats](https://www.trimstats.com), a privacy-first web analytics platform that tracks human visitors, 45 verified AI crawlers across 19 providers, Search Console, uptime, Core Web Vitals, JS errors, UI friction, and verified Stripe, Paddle, and Polar revenue in a 4.40 KB gzipped EU-hosted script.
+Official zero-dependency packages, WordPress plugin, and Agent Skill for [TrimStats](https://www.trimstats.com), a privacy-first web analytics platform that tracks human visitors, 45 verified AI crawlers across 19 providers, Search Console, uptime, Core Web Vitals, JS errors, UI friction, and verified Stripe, Paddle, and Polar revenue in a 4.46 KB gzipped EU-hosted script.
 
 [![Live Demo](https://img.shields.io/badge/demo-trimstats.com%2Fdemo-10b981)](https://www.trimstats.com/demo)
 [![npm @trimstats/mcp](https://img.shields.io/npm/v/%40trimstats%2Fmcp?label=%40trimstats%2Fmcp)](https://www.npmjs.com/package/@trimstats/mcp)
@@ -14,7 +14,7 @@ Official zero-dependency packages, WordPress plugin, and Agent Skill for [TrimSt
 | [`@trimstats/mcp`](./packages/mcp) | `0.9.1` | MIT | Official Model Context Protocol (MCP) server exposing 23 read-only analytics tools by default (+ 21 optional write tools), 8 prompts, and `trimstats://` resources over stdio or remote Streamable HTTP with OAuth 2.1 | [MCP Docs](https://www.trimstats.com/docs/mcp-server) |
 | [`@trimstats/cli`](./packages/cli) | `0.7.1` | MIT | Zero-dependency CLI with `--json` output, automatic framework detection (`init`), live beacon verification, closed-loop fix handoff, and full site management | [CLI Docs](https://www.trimstats.com/docs/cli-and-agent-skill) |
 | [`@trimstats/ai-crawl`](./packages/ai-crawl) | `0.2.1` | MIT | Zero-dependency server and edge middleware (Next.js, Cloudflare Workers, Vercel Edge, Express, Node) detecting 45 AI crawlers across 19 providers with IP CIDR and RFC 9421 Web Bot Auth verification | [AI Crawlers Docs](https://www.trimstats.com/docs/ai-crawlers) |
-| [`trimstats-analytics` (WordPress)](./packages/wordpress/trimstats-analytics) | `1.1.0` | GPLv2+ | WordPress plugin injecting `t.js` (4.40 KB gzipped) plus zero-TTFB server-side PHP tracking for 45 AI crawlers and RFC 9421 signed bots | [WordPress Guide](https://www.trimstats.com/integrations/wordpress) |
+| [`trimstats-analytics` (WordPress)](./packages/wordpress/trimstats-analytics) | `1.2.0` | GPLv2+ | WordPress plugin injecting `t.js` (4.46 KB gzipped) plus zero-TTFB server-side PHP tracking for 45 AI crawlers and RFC 9421 signed bots | [WordPress Guide](https://www.trimstats.com/integrations/wordpress) |
 | [`skills/trimstats`](./skills/trimstats/SKILL.md) | `latest` | MIT | Agent Skill (`SKILL.md`) teaching Claude Code, Codex, Cursor, and Windsurf how to install, verify, and query TrimStats with minimal token usage | [Agent Skill Docs](https://www.trimstats.com/docs/cli-and-agent-skill) |
 
 ## Quick Start

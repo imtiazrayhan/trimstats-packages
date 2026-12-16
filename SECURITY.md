@@ -5,7 +5,7 @@
 Please report security issues privately by emailing **contact@trimstats.com** instead of opening a public GitHub issue.
 
 Include:
-- Affected package and version (for example `@trimstats/mcp@0.9.1` or `trimstats-analytics 1.1.0`)
+- Affected package and version (for example `@trimstats/mcp@0.9.1` or `trimstats-analytics 1.2.0`)
 - Minimal reproduction steps or proof of concept
 - Potential impact
 

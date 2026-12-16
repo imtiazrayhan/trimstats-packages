@@ -2,8 +2,8 @@
 /**
  * Plugin Name: TrimStats Analytics
  * Plugin URI:  https://www.trimstats.com
- * Description: Privacy-first web analytics (4.40 KB gzipped) plus automatic server-side AI crawler tracking for 45 crawlers across 19 providers (ChatGPT, Claude, Gemini, Perplexity, Meta, Apple, Amazon, and more).
- * Version:     1.1.0
+ * Description: Privacy-first web analytics (4.46 KB gzipped) plus automatic server-side AI crawler tracking for 45 crawlers across 19 providers (ChatGPT, Claude, Gemini, Perplexity, Meta, Apple, Amazon, and more).
+ * Version:     1.2.0
  * Author:      TrimStats
  * Author URI:  https://www.trimstats.com
  * License:     GPLv2 or later
@@ -41,6 +41,7 @@ final class TrimStats_Analytics {
 	public function get_options() {
 		$defaults = array(
 			'site_key'         => '',
+			'api_key'          => '',
 			'collector_url'    => self::DEFAULT_COLLECTOR,
 			'track_visitors'   => 1,
 			'tracking_mode'    => 'cookieless',
@@ -84,8 +85,18 @@ final class TrimStats_Analytics {
 	 */
 	public function sanitize_options( $input ) {
 		$input = is_array( $input ) ? $input : array();
+		$existing = $this->get_options();
 
 		$site_key = isset( $input['site_key'] ) ? sanitize_text_field( wp_unslash( $input['site_key'] ) ) : '';
+		$raw_api_key = isset( $input['api_key'] ) ? sanitize_text_field( wp_unslash( $input['api_key'] ) ) : '';
+		$clean_api_key = preg_replace( '/\s+/', '', $raw_api_key );
+		if ( ! empty( $input['clear_api_key'] ) ) {
+			$api_key = '';
+		} elseif ( is_string( $clean_api_key ) && '' !== $clean_api_key ) {
+			$api_key = substr( $clean_api_key, 0, 256 );
+		} else {
+			$api_key = isset( $existing['api_key'] ) && is_string( $existing['api_key'] ) ? $existing['api_key'] : '';
+		}
 		$raw_collector = isset( $input['collector_url'] ) ? trim( wp_unslash( $input['collector_url'] ) ) : '';
 		$collector = esc_url_raw( $raw_collector, array( 'https' ) );
 		if ( empty( $collector ) || ! wp_http_validate_url( $collector ) ) {
@@ -99,6 +110,7 @@ final class TrimStats_Analytics {
 
 		return array(
 			'site_key'         => trim( $site_key ),
+			'api_key'          => $api_key,
 			'collector_url'    => $collector,
 			'track_visitors'   => ! empty( $input['track_visitors'] ) ? 1 : 0,
 			'tracking_mode'    => $mode,
@@ -285,16 +297,21 @@ final class TrimStats_Analytics {
 			@litespeed_finish_request(); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 		}
 
+		$headers = array(
+			'Content-Type'       => 'application/json',
+			'X-TrimStats-Source' => 'wordpress',
+		);
+		if ( ! empty( $opts['api_key'] ) ) {
+			$headers['Authorization'] = 'Bearer ' . $opts['api_key'];
+		}
+
 		wp_safe_remote_post(
 			$endpoint,
 			array(
 				'blocking'  => false,
 				'timeout'   => 0.5,
 				'sslverify' => true,
-				'headers'   => array(
-					'Content-Type'       => 'application/json',
-					'X-TrimStats-Source' => 'wordpress',
-				),
+				'headers'   => $headers,
 				'body'      => wp_json_encode( $payload ),
 			)
 		);
@@ -314,16 +331,20 @@ final class TrimStats_Analytics {
 		}
 
 		$endpoint = trailingslashit( $opts['collector_url'] ) . 'v1/crawlers';
+		$test_headers = array(
+			'Content-Type'       => 'application/json',
+			'X-TrimStats-Source' => 'wordpress',
+		);
+		if ( ! empty( $opts['api_key'] ) ) {
+			$test_headers['Authorization'] = 'Bearer ' . $opts['api_key'];
+		}
 		$response = wp_safe_remote_post(
 			$endpoint,
 			array(
 				'blocking'  => true,
 				'timeout'   => 8,
 				'sslverify' => true,
-				'headers'   => array(
-					'Content-Type'       => 'application/json',
-					'X-TrimStats-Source' => 'wordpress',
-				),
+				'headers'   => $test_headers,
 				'body'      => wp_json_encode(
 					array(
 						's'  => $opts['site_key'],
@@ -349,7 +370,7 @@ final class TrimStats_Analytics {
 		?>
 		<div class="wrap">
 			<h1>TrimStats Analytics</h1>
-			<p>Connect your TrimStats site to track human visitors (<code>4.40 KB</code> gzipped script), browser AI agents, and 45 server-side AI crawlers across 19 providers (ChatGPT, Claude, Gemini, Perplexity, Meta, Apple, Amazon, and more) with zero code.</p>
+			<p>Connect your TrimStats site to track human visitors (<code>4.46 KB</code> gzipped script), browser AI agents, and 45 server-side AI crawlers across 19 providers (ChatGPT, Claude, Gemini, Perplexity, Meta, Apple, Amazon, and more) with zero code.</p>
 
 			<?php if ( 'ok' === $test_status ) : ?>
 				<div class="notice notice-success is-dismissible"><p>Test AI crawler hit accepted (HTTP 202). Refresh your TrimStats <strong>AI Traffic</strong> dashboard to view it.</p></div>
@@ -415,6 +436,26 @@ final class TrimStats_Analytics {
 								<input type="checkbox" name="<?php echo esc_attr( self::OPTION_KEY ); ?>[track_crawlers]" value="1" <?php checked( 1, (int) $opts['track_crawlers'] ); ?> />
 								Track 45 non-JS AI crawlers and RFC 9421 signed agents server-side in PHP (non-blocking, excluded from monthly event quota)
 							</label>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="trimstats_api_key">API Key (Optional)</label></th>
+						<td>
+							<?php
+							$has_api_key = ! empty( $opts['api_key'] );
+							$api_placeholder = $has_api_key
+								? 'Saved (' . substr( $opts['api_key'], 0, 10 ) . '...' . substr( $opts['api_key'], -4 ) . ') - leave blank to keep'
+								: 'ts_live_...';
+							?>
+							<input name="<?php echo esc_attr( self::OPTION_KEY ); ?>[api_key]" id="trimstats_api_key" type="password" value="" autocomplete="new-password" class="regular-text code" placeholder="<?php echo esc_attr( $api_placeholder ); ?>" />
+							<?php if ( $has_api_key ) : ?>
+								<br />
+								<label style="display:inline-block;margin-top:6px;">
+									<input type="checkbox" name="<?php echo esc_attr( self::OPTION_KEY ); ?>[clear_api_key]" value="1" />
+									Clear saved API key
+								</label>
+							<?php endif; ?>
+							<p class="description">Optional workspace API key from TrimStats <strong>API keys</strong>. Sent server-side as <code>Authorization: Bearer</code> so TrimStats can verify crawler IPs in memory against 12 published IP CIDR feeds.</p>
 						</td>
 					</tr>
 					<tr>
